@@ -1,0 +1,16 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Règles pour les photos des signalements
+    match /signalements/{signalementId}/{fileName} {
+      allow read: if true; // Tout le monde peut voir les photos
+      allow write: if request.auth != null; // Seuls les utilisateurs connectés peuvent uploader
+    }
+    
+    // Règles pour les photos de profil
+    match /profiles/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

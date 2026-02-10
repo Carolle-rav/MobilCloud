@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Règles pour les utilisateurs
+    match /users/{userId} {
+      allow read: if true; // Lecture publique pour le dashboard
+      allow create: if request.auth != null; // N'importe quel utilisateur connecté peut créer
+      allow update, delete: if request.auth != null && 
+        (request.auth.uid == userId || 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN');
+    }
+
+    // Règles pour les signalements
+    match /signalements/{signalementId} {
+      allow read: if true; // Tout le monde peut lire les signalements
+      allow create: if request.auth != null; // Seuls les utilisateurs connectés peuvent créer
+      allow update, delete: if request.auth != null && 
+        (request.auth.uid == resource.data.userId || 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN');
+    }
+
+    // Règles pour les entreprises
+    match /entreprises/{entrepriseId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN';
+    }
+
+    // Règles pour les villes
+    match /villes/{villeId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN';
+    }
+
+    // Règles pour les rues
+    match /rues/{rueId} {
+      allow read: if true;
+      allow write: if request.auth != null && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN';
+    }
+
+    // Règles pour les pièces jointes
+    match /piecesJointes/{pieceId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null && 
+        get(/databases/$(database)/documents/signalements/$(resource.data.signalementId)).data.userId == request.auth.uid;
+    }
+
+    // Règles pour l'historique des statuts
+    match /historiqueStatuts/{historiqueId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null;
+    }
+  }
+}
